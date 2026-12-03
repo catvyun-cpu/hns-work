@@ -1,1 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>3단계 분류 관리</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162033;
+      --card-sub: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-soft: #1e3a8a;
+      --accent: #facc15;
+      --danger: #fca5a5;
+      --danger-bg: #450a0a;
+      --danger-border: #991b1b;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-size: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    /* 상단 경로 */
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .crumb-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .crumb-btn.current {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #ffffff;
+      cursor: default;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* 작게 만든 추가하기 박스 */
+    .add-card {
+      padding: 10px 12px;
+      background: #111a2e;
+    }
+
+    .add-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      color: #ffffff;
+      background: #0b1120;
+    }
+
+    .add-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      font-size: 15px;
+    }
+
+    textarea {
+      display: block;
+      resize: vertical;
+      min-height: 52px;
+      padding: 8px 10px;
+      font-size: 15px;
+      margin-top: 7px;
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      padding: 8px 10px;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      color: var(--accent);
+    }
+
+    /* 버튼 */
+    .btn {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card-sub);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .btn.add-btn {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    .btn.danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    /* 작게 만든 이름수정·수정·삭제 버튼 */
+    .btn.mini {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* 대분류·소분류 리스트 (큰 글씨 유지) */
+    .cat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .cat-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .cat-open-area {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .cat-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .cat-meta {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    /* 내용 항목 (큰 글씨 유지) */
+    .content-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .content-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .content-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .content-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .content-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .content-item.done .content-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .content-note {
+      font-size: 17px;
+      color: var(--muted);
+      margin-top: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      background: #0b1120;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .content-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-left: 32px;
+    }
+
+    .content-date {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px 8px;
+      font-size: 16px;
+    }
+
+    .backup-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .backup-bar .btn {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>3단계 분류 관리</h1>
+      <button type="button" class="btn mini" id="homeBtn">처음 화면</button>
+    </header>
+
+    <nav class="breadcrumb" id="breadcrumb"></nav>
+
+    <div id="viewRoot"></div>
+
+    <div class="backup-bar">
+      <button type="button" class="btn" id="exportBtn">백업 저장</button>
+      <button type="button" class="btn" id="importBtn">백업 불러오기</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hierarchy_3tier_app_v1";
+
+    const initialData = {
+      selectedMajorId: null,
+      selectedMinorId: null,
+      majors: [
+        { id: "maj_1", name: "업무" },
+        { id: "maj_2", name: "생활·가정" }
+      ],
+      minors: [
+        { id: "min_1", majorId: "maj_1", name: "현장 점검" },
+        { id: "min_2", majorId: "maj_1", name: "일정·보고" },
+        { id: "min_3", majorId: "maj_2", name: "장보기·구매" }
+      ],
+      entries: [
+        {
+          id: "ent_1",
+          minorId: "min_1",
+          title: "장비·측정기 배터리 확인",
+          note: "출발 전 충전 상태와 케이블 점검",
+          done: false,
+          updatedAt: new Date().toLocaleDateString("ko-KR")
+        }
+      ]
+    };
+
+    let state = loadState();
+    let editingEntryId = null;
+    let searchKeyword = "";
+
+    const viewRoot = document.getElementById("viewRoot");
+    const breadcrumbEl = document.getElementById("breadcrumb");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(initialData);
+        const parsed = JSON.parse(raw);
+        return {
+          selectedMajorId: parsed.selectedMajorId || null,
+          selectedMinorId: parsed.selectedMinorId || null,
+          majors: Array.isArray(parsed.majors) ? parsed.majors : [],
+          minors: Array.isArray(parsed.minors) ? parsed.minors : [],
+          entries: Array.isArray(parsed.entries) ? parsed.entries : []
+        };
+      } catch {
+        return structuredClone(initialData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function uid(prefix) {
+      return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function nowLabel(suffix = "") {
+      const d = new Date().toLocaleString("ko-KR", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      return suffix ? `${d} ${suffix}` : d;
+    }
+
+    window.goHome = function() {
+      state.selectedMajorId = null;
+      state.selectedMinorId = null;
+      editingEntryId = null;
+      searchKeyword = "";
+      saveState();
+      render();
+    };
+
+    window.openMajor = function(majorId) {
+      state.selectedMajorId = majorId;
+      state.selectedMinorId = null;
+      editingEntryId = null;
+      searchKeyword = "";
+      saveState();
+      render();
+    };
+
+    window.openMinor = function(minorId) {
+      state.selectedMinorId = minorId;
+      editingEntryId = null;
+      searchKeyword = "";
+      saveState();
+      render();
+    };
+
+    document.getElementById("homeBtn").addEventListener("click", window.goHome);
+
+    window.addMajor = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("newMajorInput");
+      const name = input.value.trim();
+      if (!name) return;
+      state.majors.push({ id: uid("maj"), name });
+      input.value = "";
+      saveState();
+      render();
+    };
+
+    window.editMajor = function(id) {
+      const target = state.majors.find(m => m.id === id);
+      if (!target) return;
+      const next = prompt("대분류 이름을 수정하세요:", target.name);
+      if (!next || !next.trim()) return;
+      target.name = next.trim();
+      saveState();
+      render();
+    };
+
+    window.deleteMajor = function(id) {
+      const target = state.majors.find(m => m.id === id);
+      if (!target) return;
+      const childMinors = state.minors.filter(min => min.majorId === id);
+      const childMinorIds = childMinors.map(min => min.id);
+      const childEntriesCount = state.entries.filter(ent => childMinorIds.includes(ent.minorId)).length;
+
+      const msg = `'${target.name}' 대분류와 하위 소분류 ${childMinors.length}개, 내용 ${childEntriesCount}건을 모두 삭제할까요?`;
+      if (!confirm(msg)) return;
+
+      state.entries = state.entries.filter(ent => !childMinorIds.includes(ent.minorId));
+      state.minors = state.minors.filter(min => min.majorId !== id);
+      state.majors = state.majors.filter(m => m.id !== id);
+      if (state.selectedMajorId === id) {
+        state.selectedMajorId = null;
+        state.selectedMinorId = null;
+      }
+      saveState();
+      render();
+    };
+
+    window.addMinor = function(e) {
+      e.preventDefault();
+      if (!state.selectedMajorId) return;
+      const input = document.getElementById("newMinorInput");
+      const name = input.value.trim();
+      if (!name) return;
+      state.minors.push({ id: uid("min"), majorId: state.selectedMajorId, name });
+      input.value = "";
+      saveState();
+      render();
+    };
+
+    window.editMinor = function(id) {
+      const target = state.minors.find(min => min.id === id);
+      if (!target) return;
+      const next = prompt("소분류 이름을 수정하세요:", target.name);
+      if (!next || !next.trim()) return;
+      target.name = next.trim();
+      saveState();
+      render();
+    };
+
+    window.deleteMinor = function(id) {
+      const target = state.minors.find(min => min.id === id);
+      if (!target) return;
+      const entryCount = state.entries.filter(ent => ent.minorId === id).length;
+      if (!confirm(`'${target.name}' 소분류와 포함된 내용 ${entryCount}건을 삭제할까요?`)) return;
+
+      state.entries = state.entries.filter(ent => ent.minorId !== id);
+      state.minors = state.minors.filter(min => min.id !== id);
+      if (state.selectedMinorId === id) {
+        state.selectedMinorId = null;
+      }
+      saveState();
+      render();
+    };
+
+    window.saveEntry = function(e) {
+      e.preventDefault();
+      if (!state.selectedMinorId) return;
+      const titleEl = document.getElementById("entryTitleInput");
+      const noteEl = document.getElementById("entryNoteInput");
+      const title = titleEl.value.trim();
+      const note = noteEl.value.trim();
+      if (!title) return;
+
+      if (editingEntryId) {
+        const target = state.entries.find(ent => ent.id === editingEntryId);
+        if (target) {
+          target.title = title;
+          target.note = note;
+          target.updatedAt = nowLabel("수정");
+        }
+        editingEntryId = null;
+      } else {
+        state.entries.unshift({
+          id: uid("ent"),
+          minorId: state.selectedMinorId,
+          title,
+          note,
+          done: false,
+          updatedAt: nowLabel()
+        });
+      }
+
+      saveState();
+      render();
+    };
+
+    window.startEditEntry = function(id) {
+      editingEntryId = id;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const titleEl = document.getElementById("entryTitleInput");
+      if (titleEl) titleEl.focus();
+    };
+
+    window.cancelEditEntry = function() {
+      editingEntryId = null;
+      render();
+    };
+
+    window.toggleEntryDone = function(id) {
+      const target = state.entries.find(ent => ent.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      saveState();
+      render();
+    };
+
+    window.deleteEntry = function(id) {
+      if (!confirm("이 내용을 삭제할까요?")) return;
+      state.entries = state.entries.filter(ent => ent.id !== id);
+      if (editingEntryId === id) editingEntryId = null;
+      saveState();
+      render();
+    };
+
+    window.onSearchChange = function(val) {
+      searchKeyword = val;
+      render();
+    };
+
+    function renderBreadcrumb(major, minor) {
+      const parts = [`<button type="button" class="crumb-btn ${!major ? "current" : ""}" onclick="goHome()">대분류</button>`];
+      if (major) {
+        parts.push(`<span>▶</span>`);
+        parts.push(`<button type="button" class="crumb-btn ${major && !minor ? "current" : ""}" onclick="openMajor('${major.id}')">${escapeHtml(major.name)}</button>`);
+      }
+      if (minor) {
+        parts.push(`<span>▶</span>`);
+        parts.push(`<span class="crumb-btn current">${escapeHtml(minor.name)}</span>`);
+      }
+      breadcrumbEl.innerHTML = parts.join("");
+    }
+
+    function render() {
+      const major = state.majors.find(m => m.id === state.selectedMajorId) || null;
+      const minor = major ? (state.minors.find(min => min.id === state.selectedMinorId && min.majorId === major.id) || null) : null;
+
+      if (state.selectedMajorId && !major) state.selectedMajorId = null;
+      if (state.selectedMinorId && !minor) state.selectedMinorId = null;
+
+      renderBreadcrumb(major, minor);
+
+      if (!major) {
+        viewRoot.innerHTML = `
+          <section class="card add-card">
+            <span class="add-label">대분류 추가</span>
+            <form class="add-row" onsubmit="addMajor(event)">
+              <input type="text" id="newMajorInput" placeholder="대분류 이름 입력" required />
+              <button type="submit" class="btn primary add-btn">추가하기</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2 class="section-title">대분류 목록 (${state.majors.length})</h2>
+            ${state.majors.length === 0
+              ? `<div class="empty">등록된 대분류가 없습니다.</div>`
+              : state.majors.map(m => {
+                  const subList = state.minors.filter(min => min.majorId === m.id);
+                  const subIds = subList.map(s => s.id);
+                  const entryCnt = state.entries.filter(e => subIds.includes(e.minorId)).length;
+                  return `
+                    <div class="cat-item">
+                      <div class="cat-open-area" onclick="openMajor('${m.id}')">
+                        <div class="cat-name">${escapeHtml(m.name)} ▶</div>
+                        <div class="cat-meta">소분류 ${subList.length} · 내용 ${entryCnt}</div>
+                      </div>
+                      <div class="actions">
+                        <button type="button" class="btn mini" onclick="editMajor('${m.id}')">이름수정</button>
+                        <button type="button" class="btn mini danger" onclick="deleteMajor('${m.id}')">삭제</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")
+            }
+          </section>
+        `;
+        return;
+      }
+
+      if (!minor) {
+        const subList = state.minors.filter(min => min.majorId === major.id);
+        viewRoot.innerHTML = `
+          <section class="card add-card">
+            <span class="add-label">[${escapeHtml(major.name)}] 소분류 추가</span>
+            <form class="add-row" onsubmit="addMinor(event)">
+              <input type="text" id="newMinorInput" placeholder="소분류 이름 입력" required />
+              <button type="submit" class="btn primary add-btn">추가하기</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2 class="section-title">소분류 목록 (${subList.length})</h2>
+            ${subList.length === 0
+              ? `<div class="empty">등록된 소분류가 없습니다.</div>`
+              : subList.map(min => {
+                  const entryCnt = state.entries.filter(e => e.minorId === min.id).length;
+                  return `
+                    <div class="cat-item">
+                      <div class="cat-open-area" onclick="openMinor('${min.id}')">
+                        <div class="cat-name">${escapeHtml(min.name)} ▶</div>
+                        <div class="cat-meta">내용 ${entryCnt}건</div>
+                      </div>
+                      <div class="actions">
+                        <button type="button" class="btn mini" onclick="editMinor('${min.id}')">이름수정</button>
+                        <button type="button" class="btn mini danger" onclick="deleteMinor('${min.id}')">삭제</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")
+            }
+          </section>
+        `;
+        return;
+      }
+
+      const editingItem = editingEntryId ? state.entries.find(e => e.id === editingEntryId) : null;
+      const kw = searchKeyword.trim().toLowerCase();
+      const filteredEntries = state.entries.filter(e => {
+        if (e.minorId !== minor.id) return false;
+        if (!kw) return true;
+        return e.title.toLowerCase().includes(kw) || (e.note && e.note.toLowerCase().includes(kw));
+      });
+
+      viewRoot.innerHTML = `
+        <section class="card add-card">
+          <span class="add-label">[${escapeHtml(major.name)} ▶ ${escapeHtml(minor.name)}] ${editingItem ? "내용 수정" : "내용 등록"}</span>
+          <form onsubmit="saveEntry(event)">
+            <div class="add-row">
+              <input type="text" id="entryTitleInput" placeholder="제목 입력" value="${editingItem ? escapeHtml(editingItem.title) : ""}" required />
+              <button type="submit" class="btn primary add-btn">${editingItem ? "수정완료" : "추가하기"}</button>
+              ${editingItem ? `<button type="button" class="btn add-btn" onclick="cancelEditEntry()">취소</button>` : ""}
+            </div>
+            <textarea id="entryNoteInput" placeholder="상세 메모 (선택)">${editingItem ? escapeHtml(editingItem.note || "") : ""}</textarea>
+          </form>
+        </section>
+
+        <section class="card">
+          <input type="search" class="search-input" placeholder="현재 목록 검색..." value="${escapeHtml(searchKeyword)}" oninput="onSearchChange(this.value)" />
+          ${filteredEntries.length === 0
+            ? `<div class="empty">${kw ? "검색 결과가 없습니다." : "등록된 내용이 없습니다."}</div>`
+            : filteredEntries.map(e => `
+                <div class="content-item ${e.done ? "done" : ""}">
+                  <div class="content-top">
+                    <input type="checkbox" class="check" ${e.done ? "checked" : ""} onchange="toggleEntryDone('${e.id}')" />
+                    <div class="content-body">
+                      <div class="content-title">${escapeHtml(e.title)}</div>
+                      ${e.note ? `<div class="content-note">${escapeHtml(e.note)}</div>` : ""}
+                    </div>
+                  </div>
+                  <div class="content-footer">
+                    <span class="content-date">${escapeHtml(e.updatedAt || "")}</span>
+                    <div class="actions">
+                      <button type="button" class="btn mini" onclick="startEditEntry('${e.id}')">수정</button>
+                      <button type="button" class="btn mini danger" onclick="deleteEntry('${e.id}')">삭제</button>
+                    </div>
+                  </div>
+                </div>
+              `).join("")
+          }
+        </section>
+      `;
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `분류관리_백업_${today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.majors) || !Array.isArray(parsed.minors) || !Array.isArray(parsed.entries)) {
+            throw new Error("형식 오류");
+          }
+          state = {
+            selectedMajorId: null,
+            selectedMinorId: null,
+            majors: parsed.majors,
+            minors: parsed.minors,
+            entries: parsed.entries
+          };
+          editingEntryId = null;
+          saveState();
+          render();
+          alert("백업 데이터를 불러왔습니다.");
+        } catch {
+          alert("올바른 백업 JSON 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>
